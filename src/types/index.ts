@@ -134,6 +134,7 @@ export interface CanvaGraphicPushOptions {
   mediaPlayer?: number | undefined;
   keyer?: "usk" | "dsk" | undefined;
   usk?: number | undefined;
+  tags?: string[] | undefined;
 }
 
 export interface CanvaGraphicPushResult {
@@ -144,6 +145,47 @@ export interface CanvaGraphicPushResult {
   movement: GraphicMovement;
   keyer: "usk" | "dsk";
   autoHideMs?: number | undefined;
+  tags?: string[] | undefined;
+}
+
+/** Normalizes an optional string[] of tags: trims, drops empty strings, and deduplicates preserving order. */
+export function normalizeTags(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of value) {
+    if (typeof raw !== "string") continue;
+    const trimmed = raw.trim();
+    if (!trimmed || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    out.push(trimmed);
+  }
+  return out;
+}
+
+/** Parses `?tag=a,b&tags=c` query parameters into a deduplicated list of non-empty tags. */
+export function parseTagQuery(query: { tag?: string; tags?: string } | undefined): string[] {
+  if (!query) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const part of [query.tag, query.tags]) {
+    if (typeof part !== "string") continue;
+    for (const raw of part.split(",")) {
+      const trimmed = raw.trim();
+      if (!trimmed || seen.has(trimmed)) continue;
+      seen.add(trimmed);
+      out.push(trimmed);
+    }
+  }
+  return out;
+}
+
+/** True when itemTags contains at least one tag matching wantedTags (case-insensitive). */
+export function hasMatchingTag(itemTags: readonly string[] | undefined, wantedTags: readonly string[]): boolean {
+  if (!wantedTags.length) return true;
+  if (!itemTags?.length) return false;
+  const wanted = new Set(wantedTags.map((t) => t.toLowerCase()));
+  return itemTags.some((t) => wanted.has(t.toLowerCase()));
 }
 
 export interface GatewayActionPayload {

@@ -1,13 +1,22 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
+import { hasMatchingTag, normalizeTags } from "../types/index.js";
 
 export interface AssetMetadata {
   id: string;
   name: string;
   mimeType: string;
   sizeBytes: number;
+  tags?: string[] | undefined;
+  creator?: string | undefined;
   createdAt: string;
+}
+
+export interface SaveAssetOptions {
+  tags?: string[] | undefined;
+  creator?: string | undefined;
+  createdAt?: string | undefined;
 }
 
 export class AssetStore {
@@ -20,14 +29,17 @@ export class AssetStore {
     }
   }
 
-  list(): AssetMetadata[] {
+  list(filter?: { tags?: string[] | undefined }): AssetMetadata[] {
     const files = readdirSync(this.dir);
     const result: AssetMetadata[] = [];
+    const wantedTags = filter?.tags?.length ? filter.tags : [];
     for (const file of files) {
       if (file.endsWith(".meta.json")) {
         try {
           const content = readFileSync(join(this.dir, file), "utf-8");
-          result.push(JSON.parse(content) as AssetMetadata);
+          const meta = JSON.parse(content) as AssetMetadata;
+          if (!hasMatchingTag(meta.tags, wantedTags)) continue;
+          result.push(meta);
         } catch {}
       }
     }
@@ -44,14 +56,20 @@ export class AssetStore {
     return { metadata, buffer };
   }
 
-  save(name: string, mimeType: string, buffer: Buffer): AssetMetadata {
+  save(name: string, mimeType: string, buffer: Buffer, options: SaveAssetOptions = {}): AssetMetadata {
     const id = randomUUID();
+    const tags = normalizeTags(options.tags);
+    const creator = typeof options.creator === "string" && options.creator.trim() ? options.creator.trim().slice(0, 200) : undefined;
+    const parsedTime = typeof options.createdAt === "string" && options.createdAt.trim() ? Date.parse(options.createdAt.trim()) : Number.NaN;
+    const createdAt = !Number.isNaN(parsedTime) ? new Date(parsedTime).toISOString() : new Date().toISOString();
     const metadata: AssetMetadata = {
       id,
       name,
       mimeType,
       sizeBytes: buffer.length,
-      createdAt: new Date().toISOString(),
+      ...(tags?.length ? { tags } : {}),
+      ...(creator ? { creator } : {}),
+      createdAt,
     };
     writeFileSync(join(this.dir, id), buffer);
     writeFileSync(join(this.dir, `${id}.meta.json`), JSON.stringify(metadata, null, 2), "utf-8");

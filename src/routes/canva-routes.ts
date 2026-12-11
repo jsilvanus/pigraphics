@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 import type { AtemAdapterClient } from "../switcher/piswitch-client.js";
-import type { CanvaGraphicPushOptions } from "../types/index.js";
+import { normalizeTags, type CanvaGraphicPushOptions } from "../types/index.js";
 import { createSyntheticRgbaStill } from "../renderer/still-renderer.js";
 
 export const canvaRoutes = (atemClient?: AtemAdapterClient): FastifyPluginAsync => {
@@ -17,7 +17,13 @@ export const canvaRoutes = (atemClient?: AtemAdapterClient): FastifyPluginAsync 
         });
       }
 
-      const { title, image, imageUrl, movement, autoHideMs, slot, mediaPlayer, keyer, usk } = req.body || {};
+      const { title, image, imageUrl, movement, autoHideMs, slot, mediaPlayer, keyer, usk, tags: rawTags } = req.body || {};
+      if (rawTags !== undefined && (!Array.isArray(rawTags) || rawTags.some((t) => typeof t !== "string"))) {
+        return reply.code(400).send({
+          error: { code: "INVALID_BODY", message: "tags must be an array of strings" },
+        });
+      }
+      const tags = normalizeTags(rawTags);
 
       let buffer: Buffer;
 
@@ -50,7 +56,7 @@ export const canvaRoutes = (atemClient?: AtemAdapterClient): FastifyPluginAsync 
           usk,
         });
 
-        return reply.code(200).send(result);
+        return reply.code(200).send(tags?.length ? { ...result, tags } : result);
       } catch (err) {
         app.log.error(err, "Failed to push graphic with flying key");
         return reply.code(500).send({

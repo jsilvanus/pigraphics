@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { GraphicTemplate } from "../types/index.js";
+import { hasMatchingTag, normalizeTags } from "../types/index.js";
 
 const DEFAULT_TEMPLATES: GraphicTemplate[] = [
   {
@@ -300,8 +301,10 @@ export class TemplateStore {
     }
   }
 
-  list(): GraphicTemplate[] {
-    return Array.from(this.templates.values());
+  list(filter?: { tags?: string[] | undefined }): GraphicTemplate[] {
+    const all = Array.from(this.templates.values());
+    if (!filter?.tags?.length) return all;
+    return all.filter((t) => hasMatchingTag(t.tags, filter.tags!));
   }
 
   get(id: string): GraphicTemplate | undefined {
@@ -310,11 +313,17 @@ export class TemplateStore {
 
   save(template: GraphicTemplate): GraphicTemplate {
     const now = new Date().toISOString();
+    const normalizedTags = normalizeTags(template.tags);
     const updated: GraphicTemplate = {
       ...template,
       updatedAt: now,
       createdAt: template.createdAt || now,
     };
+    if (normalizedTags?.length) {
+      updated.tags = normalizedTags;
+    } else {
+      delete updated.tags;
+    }
     this.templates.set(updated.id, updated);
     writeFileSync(join(this.dir, `${updated.id}.json`), JSON.stringify(updated, null, 2), "utf-8");
     return updated;

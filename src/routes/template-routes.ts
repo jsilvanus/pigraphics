@@ -1,11 +1,12 @@
 import type { FastifyPluginAsync } from "fastify";
 import type { TemplateStore } from "../store/template-store.js";
-import type { GraphicTemplate } from "../types/index.js";
+import { parseTagQuery, type GraphicTemplate } from "../types/index.js";
 
 export const templateRoutes = (templateStore: TemplateStore): FastifyPluginAsync => {
   return async (app) => {
-    app.get("/api/v1/graphics/templates", async () => {
-      return templateStore.list();
+    app.get<{ Querystring: { tag?: string; tags?: string } }>("/api/v1/graphics/templates", async (req) => {
+      const tags = parseTagQuery(req.query);
+      return templateStore.list(tags.length ? { tags } : undefined);
     });
 
     app.get<{ Params: { id: string } }>("/api/v1/graphics/templates/:id", async (req, reply) => {
@@ -21,6 +22,11 @@ export const templateRoutes = (templateStore: TemplateStore): FastifyPluginAsync
       if (!body || !body.id || !body.name || !Array.isArray(body.layers)) {
         return reply.code(400).send({
           error: { code: "INVALID_BODY", message: "Template requires id, name, and layers array" },
+        });
+      }
+      if (body.tags !== undefined && (!Array.isArray(body.tags) || body.tags.some((t) => typeof t !== "string"))) {
+        return reply.code(400).send({
+          error: { code: "INVALID_BODY", message: "tags must be an array of strings" },
         });
       }
       const saved = templateStore.save(body);
