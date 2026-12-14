@@ -2,6 +2,7 @@ import { loadConfig } from "./config.js";
 import { buildApp } from "./app.js";
 import type { GatewayClient } from "./gateway/gateway-client.js";
 import type { FleetStreamSupervisor } from "./fleet/fleet-client.js";
+import { simerRegistrationFromEnv, startSimerRegistration } from "./simer-register.js";
 
 async function main() {
   const config = loadConfig();
@@ -16,8 +17,13 @@ async function main() {
       gatewayClient.start();
     }
 
+    // Self-registration with the media relay (Simer): PiGraphics shows as "Pi - Graphics <Venue>" in discovery.
+    const simer = simerRegistrationFromEnv(process.env, "graphics");
+    const simerTimer = simer ? startSimerRegistration(simer, app.log) : undefined;
+
     const shutdown = async (signal: string) => {
       app.log.info(`Received ${signal}, shutting down gracefully...`);
+      simerTimer?.stop();
       if (gatewayClient) {
         gatewayClient.stop();
       }
