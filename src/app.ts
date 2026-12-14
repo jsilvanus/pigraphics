@@ -15,6 +15,8 @@ import { eventRoutes } from "./routes/event-routes.js";
 import { assetRoutes } from "./routes/asset-routes.js";
 import { switcherRoutes } from "./routes/switcher-routes.js";
 import { streamRoutes } from "./routes/stream-routes.js";
+import { CreatorMap } from "./store/creator-map.js";
+import { join } from "node:path";
 import { canvaRoutes } from "./routes/canva-routes.js";
 
 export interface AppDependencies {
@@ -39,7 +41,8 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
   const eventBroker = deps.eventBroker ?? new GraphicsEventBroker();
   const templateStore = deps.templateStore ?? new TemplateStore(config.templatesDir);
   const activeStore = deps.activeStore ?? new ActiveGraphicsStore(eventBroker);
-  const assetStore = deps.assetStore ?? new AssetStore(config.assetsDir);
+  // Creator map (Tunnus subject to random UUID) kept on the Pi. PIGRAPHICS_CREATOR_MAP sets the file.
+  const assetStore = deps.assetStore ?? new AssetStore(config.assetsDir, new CreatorMap(process.env.PIGRAPHICS_CREATOR_MAP?.trim() || join(process.cwd(), "data", "creator-map.json")));
 
   const atemClient =
     deps.atemClient ??
