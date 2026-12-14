@@ -167,7 +167,9 @@ describe("PiGraphics API Integration", () => {
       assert.equal(assetRes.statusCode, 201);
       const assetMeta = JSON.parse(assetRes.body);
       assert.deepEqual(assetMeta.tags, ["messu", "adventti"]);
-      assert.equal(assetMeta.creator, "kuva@riihimaenseurakunta.fi");
+      // The creator is a random UUID from the creator map, never the email or name that was sent.
+      assert.match(assetMeta.creator, /^[0-9a-f-]{36}$/);
+      assert.notEqual(assetMeta.creator, "kuva@riihimaenseurakunta.fi");
 
       // Invalid tags rejected
       const badAssetRes = await app.inject({
