@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync,
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { hasMatchingTag, normalizeTags } from "../types/index.js";
+import type { CreatorMap } from "./creator-map.js";
 
 export interface AssetMetadata {
   id: string;
@@ -21,9 +22,15 @@ export interface SaveAssetOptions {
 
 export class AssetStore {
   private readonly dir: string;
+  private readonly creatorMap: CreatorMap | undefined;
 
-  constructor(dir: string) {
+  /**
+   * With a CreatorMap, `creator` is a Tunnus subject and is stored as its random UUID; the UUID-to-subject
+   * link lives in the map, not on the asset. Without one the creator is kept as given.
+   */
+  constructor(dir: string, creatorMap?: CreatorMap) {
     this.dir = dir;
+    this.creatorMap = creatorMap;
     if (!existsSync(this.dir)) {
       mkdirSync(this.dir, { recursive: true });
     }
@@ -59,7 +66,8 @@ export class AssetStore {
   save(name: string, mimeType: string, buffer: Buffer, options: SaveAssetOptions = {}): AssetMetadata {
     const id = randomUUID();
     const tags = normalizeTags(options.tags);
-    const creator = typeof options.creator === "string" && options.creator.trim() ? options.creator.trim().slice(0, 200) : undefined;
+    const rawCreator = typeof options.creator === "string" && options.creator.trim() ? options.creator.trim().slice(0, 200) : undefined;
+    const creator = rawCreator && this.creatorMap ? this.creatorMap.identify({ sub: rawCreator }) : rawCreator;
     const parsedTime = typeof options.createdAt === "string" && options.createdAt.trim() ? Date.parse(options.createdAt.trim()) : Number.NaN;
     const createdAt = !Number.isNaN(parsedTime) ? new Date(parsedTime).toISOString() : new Date().toISOString();
     const metadata: AssetMetadata = {
@@ -87,6 +95,10 @@ export class AssetStore {
     if (existsSync(dataPath)) {
       unlinkSync(dataPath);
       deleted = true;
+    }
+    if (deleted && this.creatorMap) {
+      // Drop creator links that no remaining asset refers to.
+      this.creatorMap.pruneUnreferenced(new Set(this.list().flatMap((a) => (a.creator ? [a.creator] : []))));
     }
     return deleted;
   }
