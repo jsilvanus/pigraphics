@@ -43,12 +43,48 @@ function whiteBandLayers(prefix: string): GraphicTemplate["layers"] {
   ] as GraphicTemplate["layers"];
 }
 
+/** Full-screen white card: parish logo in the upper third, burgundy text centred below it (logo burgundy #7e003f). */
+function fullscreenCardLayers(prefix: string, text: string): GraphicTemplate["layers"] {
+  return [
+    {
+      id: `${prefix}-logo`,
+      type: "image",
+      x: 810,
+      y: 30,
+      width: 300,
+      height: 300,
+      src: LOGO_DATA_URL,
+      style: { "border-radius": "50%", background: "#ffffff" },
+    },
+    {
+      id: `${prefix}-text`,
+      type: "text",
+      x: 0,
+      y: 480,
+      width: 1920,
+      height: 160,
+      text,
+      style: {
+        color: "#7e003f",
+        "text-align": "center",
+        "font-family": "system-ui, sans-serif",
+        "font-size": "120px",
+        "font-weight": "800",
+      },
+    },
+  ] as GraphicTemplate["layers"];
+}
+
 /** Generic music caption template: fields name and description (pirundown hymns and songs). */
 export const MUSIC_TEMPLATE_ID = "music";
 /** Generic name lower third: fields name and description. */
 export const NAME_TEMPLATE_ID = "name";
 /** Burgundy strap alternative of the name template, kept for comparison. */
 export const NAME_STRAP_TEMPLATE_ID = "name-strap";
+/** Full-screen white card: "Striimi alkaa pian" (stream starts soon). */
+export const STREAM_SOON_TEMPLATE_ID = "stream-starting-soon";
+/** Full-screen white card: "Teknisiä vaikeuksia" (technical difficulties). */
+export const TECH_DIFFICULTIES_TEMPLATE_ID = "technical-difficulties";
 
 const DEFAULT_TEMPLATES: GraphicTemplate[] = [
   {
@@ -394,6 +430,30 @@ const DEFAULT_TEMPLATES: GraphicTemplate[] = [
       },
     ],
   },
+  {
+    id: STREAM_SOON_TEMPLATE_ID,
+    name: "Striimi alkaa pian",
+    description: "Full-screen white card: parish logo in the upper third, 'Striimi alkaa pian' below in burgundy",
+    width: 1920,
+    height: 1080,
+    background: "#ffffff",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    tags: ["fullscreen", "stream", "card"],
+    layers: fullscreenCardLayers("stream-soon", "Striimi alkaa pian"),
+  },
+  {
+    id: TECH_DIFFICULTIES_TEMPLATE_ID,
+    name: "Teknisiä vaikeuksia",
+    description: "Full-screen white card: parish logo in the upper third, 'Teknisiä vaikeuksia' below in burgundy",
+    width: 1920,
+    height: 1080,
+    background: "#ffffff",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    tags: ["fullscreen", "stream", "card"],
+    layers: fullscreenCardLayers("tech-difficulties", "Teknisiä vaikeuksia"),
+  },
 ];
 
 export class TemplateStore {
@@ -427,7 +487,7 @@ export class TemplateStore {
         }
       }
       // These system templates are refreshed from the code on every start (they are not edited in the UI).
-      for (const id of [MUSIC_TEMPLATE_ID, NAME_TEMPLATE_ID, NAME_STRAP_TEMPLATE_ID]) {
+      for (const id of [MUSIC_TEMPLATE_ID, NAME_TEMPLATE_ID, NAME_STRAP_TEMPLATE_ID, STREAM_SOON_TEMPLATE_ID, TECH_DIFFICULTIES_TEMPLATE_ID]) {
         const fresh = DEFAULT_TEMPLATES.find((t) => t.id === id);
         if (fresh) this.save(fresh);
       }
