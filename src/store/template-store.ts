@@ -3,8 +3,8 @@ import { join } from "node:path";
 import type { GraphicTemplate } from "../types/index.js";
 import { hasMatchingTag, normalizeTags } from "../types/index.js";
 
-/** Template id for hymn numbers sent by pirundown (graphics:show with hymn_number). */
-export const HYMN_TEMPLATE_ID = "hymn";
+/** Generic music caption template: fields name and description (pirundown hymns and songs). */
+export const MUSIC_TEMPLATE_ID = "music";
 
 const DEFAULT_TEMPLATES: GraphicTemplate[] = [
   {
@@ -270,61 +270,45 @@ const DEFAULT_TEMPLATES: GraphicTemplate[] = [
     ],
   },
   {
-    id: HYMN_TEMPLATE_ID,
-    name: "Hymn number",
-    description: "Hymn number and first line, lower left. Used by pirundown hymn cues (graphics:show with hymn_number).",
+    id: MUSIC_TEMPLATE_ID,
+    name: "Music caption",
+    description: "Generic music caption, lower left: a name (hymn name or 'Virsi 52') and an optional description (composer, lyricist)",
     width: 1920,
     height: 1080,
     background: "transparent",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
-    tags: ["hymn"],
+    tags: ["music", "hymn"],
     layers: [
       {
-        id: "hymn-label",
+        id: "music-name",
         type: "text",
         x: 120,
-        y: 880,
-        width: 300,
+        y: 900,
+        width: 1200,
+        height: 90,
+        text: "",
+        binding: "name",
+        style: {
+          color: "#ffffff",
+          "font-family": "system-ui, sans-serif",
+          "font-size": "72px",
+          "font-weight": "800",
+        },
+      },
+      {
+        id: "music-description",
+        type: "text",
+        x: 120,
+        y: 1000,
+        width: 1400,
         height: 50,
-        text: "VIRSI",
+        text: "",
+        binding: "description",
         style: {
           color: "#e2a03f",
-          "font-family": "system-ui, sans-serif",
-          "font-size": "32px",
-          "font-weight": "800",
-          "letter-spacing": "2px",
-        },
-      },
-      {
-        id: "hymn-number",
-        type: "text",
-        x: 120,
-        y: 920,
-        width: 400,
-        height: 110,
-        text: "",
-        binding: "hymn_number",
-        style: {
-          color: "#ffffff",
-          "font-family": "system-ui, sans-serif",
-          "font-size": "96px",
-          "font-weight": "800",
-        },
-      },
-      {
-        id: "hymn-text",
-        type: "text",
-        x: 520,
-        y: 950,
-        width: 1280,
-        height: 80,
-        text: "",
-        binding: "hymn_text",
-        style: {
-          color: "#ffffff",
           "font-family": "Georgia, serif",
-          "font-size": "48px",
+          "font-size": "36px",
           "font-weight": "400",
         },
       },
@@ -362,10 +346,10 @@ export class TemplateStore {
           // ignore corrupted files on startup
         }
       }
-      // Installs seeded before the hymn template existed get it once, so pirundown's hymn cues have a template.
-      if (!this.templates.has(HYMN_TEMPLATE_ID)) {
-        const hymn = DEFAULT_TEMPLATES.find((t) => t.id === HYMN_TEMPLATE_ID);
-        if (hymn) this.save(hymn);
+      // Installs seeded before the music template existed get it once, so pirundown's music cues have a template.
+      if (!this.templates.has(MUSIC_TEMPLATE_ID)) {
+        const music = DEFAULT_TEMPLATES.find((t) => t.id === MUSIC_TEMPLATE_ID);
+        if (music) this.save(music);
       }
     }
   }
