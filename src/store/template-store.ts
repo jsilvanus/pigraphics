@@ -308,7 +308,7 @@ const DEFAULT_TEMPLATES: GraphicTemplate[] = [
         text: "",
         binding: "description",
         style: {
-          color: "#e2a03f",
+          color: "#debeca",
           "font-family": "Georgia, serif",
           "font-size": "36px",
           "font-weight": "400",
@@ -335,8 +335,8 @@ const DEFAULT_TEMPLATES: GraphicTemplate[] = [
         width: 1000,
         height: 140,
         style: {
-          background: "linear-gradient(135deg, rgba(20, 24, 33, 0.92) 0%, rgba(35, 42, 58, 0.88) 100%)",
-          "border-left": "6px solid #e2a03f",
+          background: "linear-gradient(135deg, rgba(126, 0, 63, 0.94) 0%, rgba(84, 0, 42, 0.92) 100%)",
+          "border-left": "6px solid #debeca",
         },
       },
       {
@@ -365,7 +365,7 @@ const DEFAULT_TEMPLATES: GraphicTemplate[] = [
         text: "",
         binding: "description",
         style: {
-          color: "#e2a03f",
+          color: "#debeca",
           "font-family": "Georgia, serif",
           "font-size": "30px",
           "font-weight": "400",
