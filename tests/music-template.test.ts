@@ -27,3 +27,12 @@ test("name lower-third template is seeded and binds name and description", () =>
   assert.ok(name, "name template exists");
   assert.deepEqual(name.layers.map((l) => l.binding).filter(Boolean).sort(), ["description", "name"]);
 });
+
+test("name-strap alternative is kept, and name and music use the logo layout", () => {
+  const store = new TemplateStore(mkdtempSync(join(tmpdir(), "pgr-strap-")));
+  assert.ok(store.get("name-strap"), "alternative exists");
+  for (const id of ["name", "music"]) {
+    const t = store.get(id)!;
+    assert.ok(t.layers.some((l) => l.type === "image" && l.src?.startsWith("data:image/png")), `${id} has the logo`);
+  }
+});
