@@ -1,12 +1,54 @@
+import { LOGO_DATA_URL } from "./logo-data.js";
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { GraphicTemplate } from "../types/index.js";
 import { hasMatchingTag, normalizeTags } from "../types/index.js";
 
+/** Logo on the left, white band from the logo's middle to the right; burgundy name, black description. */
+function whiteBandLayers(prefix: string): GraphicTemplate["layers"] {
+  return [
+    { id: `${prefix}-band`, type: "rect", x: 190, y: 860, width: 1210, height: 140, style: { background: "#ffffff" } },
+    {
+      id: `${prefix}-logo`,
+      type: "image",
+      x: 120,
+      y: 860,
+      width: 140,
+      height: 140,
+      src: LOGO_DATA_URL,
+      style: { "border-radius": "50%", background: "#ffffff" },
+    },
+    {
+      id: `${prefix}-name`,
+      type: "text",
+      x: 300,
+      y: 876,
+      width: 1080,
+      height: 70,
+      text: "",
+      binding: "name",
+      style: { color: "#7e003f", "font-family": "system-ui, sans-serif", "font-size": "52px", "font-weight": "800" },
+    },
+    {
+      id: `${prefix}-description`,
+      type: "text",
+      x: 300,
+      y: 946,
+      width: 1080,
+      height: 40,
+      text: "",
+      binding: "description",
+      style: { color: "#000000", "font-family": "Georgia, serif", "font-size": "30px", "font-weight": "400" },
+    },
+  ] as GraphicTemplate["layers"];
+}
+
 /** Generic music caption template: fields name and description (pirundown hymns and songs). */
 export const MUSIC_TEMPLATE_ID = "music";
 /** Generic name lower third: fields name and description. */
 export const NAME_TEMPLATE_ID = "name";
+/** Burgundy strap alternative of the name template, kept for comparison. */
+export const NAME_STRAP_TEMPLATE_ID = "name-strap";
 
 const DEFAULT_TEMPLATES: GraphicTemplate[] = [
   {
@@ -274,58 +316,37 @@ const DEFAULT_TEMPLATES: GraphicTemplate[] = [
   {
     id: MUSIC_TEMPLATE_ID,
     name: "Music caption",
-    description: "Generic music caption, lower left: a name (hymn name or 'Virsi 52') and an optional description (composer, lyricist)",
+    description: "Generic music caption: hymn name or 'Virsi 52', optional description (composer, lyricist)",
     width: 1920,
     height: 1080,
     background: "transparent",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     tags: ["music", "hymn"],
-    layers: [
-      {
-        id: "music-name",
-        type: "text",
-        x: 120,
-        y: 900,
-        width: 1200,
-        height: 90,
-        text: "",
-        binding: "name",
-        style: {
-          color: "#ffffff",
-          "font-family": "system-ui, sans-serif",
-          "font-size": "72px",
-          "font-weight": "800",
-        },
-      },
-      {
-        id: "music-description",
-        type: "text",
-        x: 120,
-        y: 1000,
-        width: 1400,
-        height: 50,
-        text: "",
-        binding: "description",
-        style: {
-          color: "#debeca",
-          "font-family": "Georgia, serif",
-          "font-size": "36px",
-          "font-weight": "400",
-        },
-      },
-    ],
+    layers: whiteBandLayers("music"),
   },
   {
     id: NAME_TEMPLATE_ID,
     name: "Name lower third",
-    description: "Generic name lower third: a name and an optional description, on a strap",
+    description: "Name and optional description: white band from the parish logo, burgundy name, black description",
     width: 1920,
     height: 1080,
     background: "transparent",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     tags: ["lower-third", "name"],
+    layers: whiteBandLayers("name"),
+  },
+  {
+    id: NAME_STRAP_TEMPLATE_ID,
+    name: "Name lower third (burgundy strap)",
+    description: "Generic name lower third: a name and an optional description, on a strap",
+    width: 1920,
+    height: 1080,
+    background: "transparent",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    tags: ["lower-third", "name", "alternative"],
     layers: [
       {
         id: "name-strap",
@@ -405,11 +426,10 @@ export class TemplateStore {
           // ignore corrupted files on startup
         }
       }
-      // Installs seeded before these templates existed get them once.
-      for (const id of [MUSIC_TEMPLATE_ID, NAME_TEMPLATE_ID]) {
-        if (this.templates.has(id)) continue;
-        const missing = DEFAULT_TEMPLATES.find((t) => t.id === id);
-        if (missing) this.save(missing);
+      // These system templates are refreshed from the code on every start (they are not edited in the UI).
+      for (const id of [MUSIC_TEMPLATE_ID, NAME_TEMPLATE_ID, NAME_STRAP_TEMPLATE_ID]) {
+        const fresh = DEFAULT_TEMPLATES.find((t) => t.id === id);
+        if (fresh) this.save(fresh);
       }
     }
   }
