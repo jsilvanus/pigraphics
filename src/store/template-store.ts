@@ -3,6 +3,9 @@ import { join } from "node:path";
 import type { GraphicTemplate } from "../types/index.js";
 import { hasMatchingTag, normalizeTags } from "../types/index.js";
 
+/** Template id for hymn numbers sent by pirundown (graphics:show with hymn_number). */
+export const HYMN_TEMPLATE_ID = "hymn";
+
 const DEFAULT_TEMPLATES: GraphicTemplate[] = [
   {
     id: "lower-third-speaker",
@@ -266,6 +269,67 @@ const DEFAULT_TEMPLATES: GraphicTemplate[] = [
       },
     ],
   },
+  {
+    id: HYMN_TEMPLATE_ID,
+    name: "Hymn number",
+    description: "Hymn number and first line, lower left. Used by pirundown hymn cues (graphics:show with hymn_number).",
+    width: 1920,
+    height: 1080,
+    background: "transparent",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    tags: ["hymn"],
+    layers: [
+      {
+        id: "hymn-label",
+        type: "text",
+        x: 120,
+        y: 880,
+        width: 300,
+        height: 50,
+        text: "VIRSI",
+        style: {
+          color: "#e2a03f",
+          "font-family": "system-ui, sans-serif",
+          "font-size": "32px",
+          "font-weight": "800",
+          "letter-spacing": "2px",
+        },
+      },
+      {
+        id: "hymn-number",
+        type: "text",
+        x: 120,
+        y: 920,
+        width: 400,
+        height: 110,
+        text: "",
+        binding: "hymn_number",
+        style: {
+          color: "#ffffff",
+          "font-family": "system-ui, sans-serif",
+          "font-size": "96px",
+          "font-weight": "800",
+        },
+      },
+      {
+        id: "hymn-text",
+        type: "text",
+        x: 520,
+        y: 950,
+        width: 1280,
+        height: 80,
+        text: "",
+        binding: "hymn_text",
+        style: {
+          color: "#ffffff",
+          "font-family": "Georgia, serif",
+          "font-size": "48px",
+          "font-weight": "400",
+        },
+      },
+    ],
+  },
 ];
 
 export class TemplateStore {
@@ -297,6 +361,11 @@ export class TemplateStore {
         } catch {
           // ignore corrupted files on startup
         }
+      }
+      // Installs seeded before the hymn template existed get it once, so pirundown's hymn cues have a template.
+      if (!this.templates.has(HYMN_TEMPLATE_ID)) {
+        const hymn = DEFAULT_TEMPLATES.find((t) => t.id === HYMN_TEMPLATE_ID);
+        if (hymn) this.save(hymn);
       }
     }
   }
