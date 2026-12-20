@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { TemplateStore, MUSIC_TEMPLATE_ID } from "../src/store/template-store.js";
+import { TemplateStore, MUSIC_TEMPLATE_ID, NAME_TEMPLATE_ID } from "../src/store/template-store.js";
 
 test("music template is seeded on a fresh store and binds name and description", () => {
   const store = new TemplateStore(mkdtempSync(join(tmpdir(), "pgr-music-")));
@@ -19,4 +19,11 @@ test("an existing store that predates the music template gets it once", () => {
   const store = new TemplateStore(dir);
   assert.ok(store.get(MUSIC_TEMPLATE_ID), "music template seeded into existing store");
   assert.ok(readdirSync(dir).includes(`${MUSIC_TEMPLATE_ID}.json`));
+});
+
+test("name lower-third template is seeded and binds name and description", () => {
+  const store = new TemplateStore(mkdtempSync(join(tmpdir(), "pgr-name-")));
+  const name = store.get(NAME_TEMPLATE_ID);
+  assert.ok(name, "name template exists");
+  assert.deepEqual(name.layers.map((l) => l.binding).filter(Boolean).sort(), ["description", "name"]);
 });

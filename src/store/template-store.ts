@@ -5,6 +5,8 @@ import { hasMatchingTag, normalizeTags } from "../types/index.js";
 
 /** Generic music caption template: fields name and description (pirundown hymns and songs). */
 export const MUSIC_TEMPLATE_ID = "music";
+/** Generic name lower third: fields name and description. */
+export const NAME_TEMPLATE_ID = "name";
 
 const DEFAULT_TEMPLATES: GraphicTemplate[] = [
   {
@@ -314,6 +316,63 @@ const DEFAULT_TEMPLATES: GraphicTemplate[] = [
       },
     ],
   },
+  {
+    id: NAME_TEMPLATE_ID,
+    name: "Name lower third",
+    description: "Generic name lower third: a name and an optional description, on a strap",
+    width: 1920,
+    height: 1080,
+    background: "transparent",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    tags: ["lower-third", "name"],
+    layers: [
+      {
+        id: "name-strap",
+        type: "rect",
+        x: 120,
+        y: 860,
+        width: 1000,
+        height: 140,
+        style: {
+          background: "linear-gradient(135deg, rgba(20, 24, 33, 0.92) 0%, rgba(35, 42, 58, 0.88) 100%)",
+          "border-left": "6px solid #e2a03f",
+        },
+      },
+      {
+        id: "name-name",
+        type: "text",
+        x: 150,
+        y: 876,
+        width: 940,
+        height: 70,
+        text: "",
+        binding: "name",
+        style: {
+          color: "#ffffff",
+          "font-family": "system-ui, sans-serif",
+          "font-size": "52px",
+          "font-weight": "800",
+        },
+      },
+      {
+        id: "name-description",
+        type: "text",
+        x: 150,
+        y: 946,
+        width: 940,
+        height: 40,
+        text: "",
+        binding: "description",
+        style: {
+          color: "#e2a03f",
+          "font-family": "Georgia, serif",
+          "font-size": "30px",
+          "font-weight": "400",
+        },
+      },
+    ],
+  },
 ];
 
 export class TemplateStore {
@@ -346,10 +405,11 @@ export class TemplateStore {
           // ignore corrupted files on startup
         }
       }
-      // Installs seeded before the music template existed get it once, so pirundown's music cues have a template.
-      if (!this.templates.has(MUSIC_TEMPLATE_ID)) {
-        const music = DEFAULT_TEMPLATES.find((t) => t.id === MUSIC_TEMPLATE_ID);
-        if (music) this.save(music);
+      // Installs seeded before these templates existed get them once.
+      for (const id of [MUSIC_TEMPLATE_ID, NAME_TEMPLATE_ID]) {
+        if (this.templates.has(id)) continue;
+        const missing = DEFAULT_TEMPLATES.find((t) => t.id === id);
+        if (missing) this.save(missing);
       }
     }
   }
