@@ -3,6 +3,9 @@ import { join } from "node:path";
 import type { GraphicTemplate } from "../types/index.js";
 import { hasMatchingTag, normalizeTags } from "../types/index.js";
 
+/** Generic music caption template: fields name and description (pirundown hymns and songs). */
+export const MUSIC_TEMPLATE_ID = "music";
+
 const DEFAULT_TEMPLATES: GraphicTemplate[] = [
   {
     id: "lower-third-speaker",
@@ -266,6 +269,51 @@ const DEFAULT_TEMPLATES: GraphicTemplate[] = [
       },
     ],
   },
+  {
+    id: MUSIC_TEMPLATE_ID,
+    name: "Music caption",
+    description: "Generic music caption, lower left: a name (hymn name or 'Virsi 52') and an optional description (composer, lyricist)",
+    width: 1920,
+    height: 1080,
+    background: "transparent",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    tags: ["music", "hymn"],
+    layers: [
+      {
+        id: "music-name",
+        type: "text",
+        x: 120,
+        y: 900,
+        width: 1200,
+        height: 90,
+        text: "",
+        binding: "name",
+        style: {
+          color: "#ffffff",
+          "font-family": "system-ui, sans-serif",
+          "font-size": "72px",
+          "font-weight": "800",
+        },
+      },
+      {
+        id: "music-description",
+        type: "text",
+        x: 120,
+        y: 1000,
+        width: 1400,
+        height: 50,
+        text: "",
+        binding: "description",
+        style: {
+          color: "#e2a03f",
+          "font-family": "Georgia, serif",
+          "font-size": "36px",
+          "font-weight": "400",
+        },
+      },
+    ],
+  },
 ];
 
 export class TemplateStore {
@@ -297,6 +345,11 @@ export class TemplateStore {
         } catch {
           // ignore corrupted files on startup
         }
+      }
+      // Installs seeded before the music template existed get it once, so pirundown's music cues have a template.
+      if (!this.templates.has(MUSIC_TEMPLATE_ID)) {
+        const music = DEFAULT_TEMPLATES.find((t) => t.id === MUSIC_TEMPLATE_ID);
+        if (music) this.save(music);
       }
     }
   }
