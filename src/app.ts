@@ -9,6 +9,7 @@ import { AtemAdapterClient } from "./switcher/piswitch-client.js";
 import { FleetStreamSupervisor } from "./fleet/fleet-client.js";
 import { GatewayClient } from "./gateway/gateway-client.js";
 import { templateRoutes } from "./routes/template-routes.js";
+import { TemplateLibraryStore } from "./store/template-library-store.js";
 import { activeRoutes } from "./routes/active-routes.js";
 import { displayRoutes } from "./routes/display-routes.js";
 import { eventRoutes } from "./routes/event-routes.js";
@@ -40,6 +41,7 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
 
   const eventBroker = deps.eventBroker ?? new GraphicsEventBroker();
   const templateStore = deps.templateStore ?? new TemplateStore(config.templatesDir);
+  const templateLibrary = new TemplateLibraryStore(join(config.templatesDir, "library"));
   const activeStore = deps.activeStore ?? new ActiveGraphicsStore(eventBroker);
   // Creator map (Tunnus subject to random UUID) kept on the Pi. PIGRAPHICS_CREATOR_MAP sets the file.
   const assetStore = deps.assetStore ?? new AssetStore(config.assetsDir, new CreatorMap(process.env.PIGRAPHICS_CREATOR_MAP?.trim() || join(process.cwd(), "data", "creator-map.json")));
@@ -92,7 +94,7 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
   }));
 
   // Mount route modules
-  void app.register(templateRoutes(templateStore, assetStore));
+  void app.register(templateRoutes(templateStore, assetStore, templateLibrary));
   void app.register(activeRoutes(activeStore, templateStore));
   void app.register(displayRoutes(activeStore, templateStore, config.pageBaseUrl));
   void app.register(eventRoutes(eventBroker));
