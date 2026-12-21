@@ -10,6 +10,8 @@ import { FleetStreamSupervisor } from "./fleet/fleet-client.js";
 import { GatewayClient } from "./gateway/gateway-client.js";
 import { templateRoutes } from "./routes/template-routes.js";
 import { TemplateLibraryStore } from "./store/template-library-store.js";
+import { fontRoutes } from "./routes/font-routes.js";
+import { syncChurchFonts } from "./fonts/church-fonts.js";
 import { activeRoutes } from "./routes/active-routes.js";
 import { displayRoutes } from "./routes/display-routes.js";
 import { eventRoutes } from "./routes/event-routes.js";
