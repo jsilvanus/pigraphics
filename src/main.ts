@@ -3,6 +3,7 @@ import { buildApp } from "./app.js";
 import type { GatewayClient } from "./gateway/gateway-client.js";
 import type { FleetStreamSupervisor } from "./fleet/fleet-client.js";
 import { simerRegistrationFromEnv, startSimerRegistration } from "./simer-register.js";
+import { syncChurchFonts } from "./fonts/church-fonts.js";
 
 async function main() {
   const config = loadConfig();
@@ -11,6 +12,16 @@ async function main() {
   try {
     await app.listen({ port: config.port, host: config.host });
     app.log.info(`PiGraphics microservice listening on http://${config.host}:${config.port}`);
+
+    // The church faces (Martti, Aptos) are copied from piprogram's font store once at start-up. Without piprogram
+    // the overlays fall back to system fonts.
+    if (config.piprogramUrl) {
+      const fonts = await syncChurchFonts({ dir: config.fontsDir, sourceUrl: config.piprogramUrl }).catch((err: unknown) => {
+        app.log.warn({ err }, "church fonts not copied; overlays use fallback fonts");
+        return [];
+      });
+      app.log.info({ fonts: fonts.length }, "church fonts synced");
+    }
 
     const gatewayClient = (app as any).gatewayClient as GatewayClient | undefined;
     if (gatewayClient) {
