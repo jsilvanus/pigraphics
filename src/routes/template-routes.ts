@@ -4,6 +4,7 @@ import { parseTagQuery, type GraphicTemplate } from "../types/index.js";
 import type { AssetStore } from "../store/asset-store.js";
 import { parseCanvaImport, buildCanvaTemplate, canvaTemplateId, CANVA_MAX_BACKGROUND_BYTES } from "../canva/import-template.js";
 import { randomBytes } from "node:crypto";
+import { validateFields, normaliseFields, duplicateTemplate } from "../templates/fields.js";
 
 /** Fastify's default body limit is 1 MiB; a base64 background of CANVA_MAX_BACKGROUND_BYTES needs about 4/3 of that, plus the fields. */
 export const CANVA_IMPORT_BODY_LIMIT = Math.ceil((CANVA_MAX_BACKGROUND_BYTES * 4) / 3) + 1024 * 1024;
@@ -35,7 +36,11 @@ export const templateRoutes = (templateStore: TemplateStore, assetStore?: AssetS
           error: { code: "INVALID_BODY", message: "tags must be an array of strings" },
         });
       }
-      const saved = templateStore.save(body);
+      const fieldIssues = validateFields(body.fields);
+      if (fieldIssues.length) {
+        return reply.code(400).send({ error: { code: "INVALID_BODY", message: "Template fields are invalid" }, details: fieldIssues });
+      }
+      const saved = templateStore.save({ ...body, fields: normaliseFields(body.fields) });
       return reply.code(201).send(saved);
     });
 
@@ -64,6 +69,17 @@ export const templateRoutes = (templateStore: TemplateStore, assetStore?: AssetS
       const template = buildCanvaTemplate(value, id, `/api/v1/graphics/assets/${asset.id}`, new Date().toISOString());
       templateStore.save(template);
       return reply.code(201).send({ id });
+    });
+
+    /** POST /api/v1/graphics/templates/:id/duplicate: a copy with a new id and "(copy)" name. The copy starts with an empty library. */
+    app.post<{ Params: { id: string } }>("/api/v1/graphics/templates/:id/duplicate", async (req, reply) => {
+      const source = templateStore.get(req.params.id);
+      if (!source) {
+        return reply.code(404).send({ error: { code: "NOT_FOUND", message: "Template not found" } });
+      }
+      const id = `${source.id}-copy-${randomBytes(3).toString("hex")}`;
+      const copy = templateStore.save(duplicateTemplate(source, id, new Date().toISOString()));
+      return reply.code(201).send(copy);
     });
 
     app.delete<{ Params: { id: string } }>("/api/v1/graphics/templates/:id", async (req, reply) => {

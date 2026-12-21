@@ -214,6 +214,7 @@ export function buildCanvaTemplate(
     width: input.width,
     height: input.height,
     layers,
+    fields: input.fields.map((f) => ({ key: f.key, label: f.key, kind: "text" as const })),
     tags: ["canva", "fill-in"],
     createdAt: now,
     updatedAt: now,

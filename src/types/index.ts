@@ -53,6 +53,17 @@ export interface GraphicLayer {
   visible?: boolean | undefined;
 }
 
+export type TemplateFieldKind = "text" | "hymn" | "person" | "multiline";
+
+/** One value a template takes at show time. `key` matches a layer's `binding`. */
+export interface TemplateField {
+  key: string;
+  label: string;
+  kind: TemplateFieldKind;
+  placeholder?: string | undefined;
+  required?: boolean | undefined;
+}
+
 export interface GraphicTemplate {
   id: string;
   name: string;
@@ -61,6 +72,8 @@ export interface GraphicTemplate {
   height: number;
   background?: string | undefined;
   layers: GraphicLayer[];
+  /** Fill-in fields. Derived from the layer bindings when not stored. */
+  fields?: TemplateField[] | undefined;
   tags?: string[] | undefined;
   createdAt: string;
   updatedAt: string;
