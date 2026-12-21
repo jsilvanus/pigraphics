@@ -2,8 +2,11 @@ import type { FastifyPluginAsync } from "fastify";
 import type { TemplateStore } from "../store/template-store.js";
 import { parseTagQuery, type GraphicTemplate } from "../types/index.js";
 import type { AssetStore } from "../store/asset-store.js";
-import { parseCanvaImport, buildCanvaTemplate, canvaTemplateId } from "../canva/import-template.js";
+import { parseCanvaImport, buildCanvaTemplate, canvaTemplateId, CANVA_MAX_BACKGROUND_BYTES } from "../canva/import-template.js";
 import { randomBytes } from "node:crypto";
+
+/** Fastify's default body limit is 1 MiB; a base64 background of CANVA_MAX_BACKGROUND_BYTES needs about 4/3 of that, plus the fields. */
+export const CANVA_IMPORT_BODY_LIMIT = Math.ceil((CANVA_MAX_BACKGROUND_BYTES * 4) / 3) + 1024 * 1024;
 
 export const templateRoutes = (templateStore: TemplateStore, assetStore?: AssetStore): FastifyPluginAsync => {
   return async (app) => {
@@ -41,7 +44,7 @@ export const templateRoutes = (templateStore: TemplateStore, assetStore?: AssetS
      * A Canva design exported by simple-canva-utility: background image plus {Key} text boxes as fields.
      * Creates a normal template; nothing goes on air. Auth is applied by the Canva listener in front of this route.
      */
-    app.post("/api/v1/graphics/templates/import-canva", async (req, reply) => {
+    app.post("/api/v1/graphics/templates/import-canva", { bodyLimit: CANVA_IMPORT_BODY_LIMIT }, async (req, reply) => {
       const parsed = parseCanvaImport(req.body);
       if (!parsed.ok) {
         return reply.code(400).send({

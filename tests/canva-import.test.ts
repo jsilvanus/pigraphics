@@ -80,3 +80,11 @@ describe("buildCanvaTemplate", () => {
     assert.equal(texts[1]!.text, "{Description}", "no sample: the placeholder text stays visible");
   });
 });
+
+describe("import body limit", () => {
+  it("is large enough for a maximum background once base64 encoded", async () => {
+    const { CANVA_IMPORT_BODY_LIMIT } = await import("../src/routes/template-routes.js");
+    const { CANVA_MAX_BACKGROUND_BYTES } = await import("../src/canva/import-template.js");
+    assert.ok(CANVA_IMPORT_BODY_LIMIT > Math.ceil((CANVA_MAX_BACKGROUND_BYTES * 4) / 3));
+  });
+});
