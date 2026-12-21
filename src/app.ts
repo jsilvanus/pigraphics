@@ -104,6 +104,7 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
   void app.register(switcherRoutes(atemClient));
   void app.register(streamRoutes(fleetSupervisor));
   void app.register(canvaRoutes(atemClient));
+  void app.register(fontRoutes(config.fontsDir));
 
   // Attach services to Fastify instance for lifecycle management
   app.decorate("gatewayClient", gatewayClient);
