@@ -97,7 +97,11 @@ describe("Stream Args Builder", () => {
     });
     assert.equal(status.running, true);
 
-    await new Promise((r) => setTimeout(r, 20));
+    // Wait for the fallback spawn itself (the fake encoder fails on its first close), not for a fixed delay.
+    const deadline = Date.now() + 2000;
+    while (spawnedArgs.length < 2 && Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 10));
+    }
 
     assert.equal(spawnedArgs.length, 2);
     assert.ok(spawnedArgs[0]?.includes("h264_nvenc"));
