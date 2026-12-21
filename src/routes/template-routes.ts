@@ -1,8 +1,11 @@
 import type { FastifyPluginAsync } from "fastify";
 import type { TemplateStore } from "../store/template-store.js";
 import { parseTagQuery, type GraphicTemplate } from "../types/index.js";
+import type { AssetStore } from "../store/asset-store.js";
+import { parseCanvaImport, buildCanvaTemplate, canvaTemplateId } from "../canva/import-template.js";
+import { randomBytes } from "node:crypto";
 
-export const templateRoutes = (templateStore: TemplateStore): FastifyPluginAsync => {
+export const templateRoutes = (templateStore: TemplateStore, assetStore?: AssetStore): FastifyPluginAsync => {
   return async (app) => {
     app.get<{ Querystring: { tag?: string; tags?: string } }>("/api/v1/graphics/templates", async (req) => {
       const tags = parseTagQuery(req.query);
@@ -31,6 +34,33 @@ export const templateRoutes = (templateStore: TemplateStore): FastifyPluginAsync
       }
       const saved = templateStore.save(body);
       return reply.code(201).send(saved);
+    });
+
+    /**
+     * POST /api/v1/graphics/templates/import-canva
+     * A Canva design exported by simple-canva-utility: background image plus {Key} text boxes as fields.
+     * Creates a normal template; nothing goes on air. Auth is applied by the Canva listener in front of this route.
+     */
+    app.post("/api/v1/graphics/templates/import-canva", async (req, reply) => {
+      const parsed = parseCanvaImport(req.body);
+      if (!parsed.ok) {
+        return reply.code(400).send({
+          error: { code: "INVALID_BODY", message: "Canva template import is invalid" },
+          details: parsed.issues,
+        });
+      }
+      if (!assetStore) {
+        return reply.code(503).send({
+          error: { code: "SERVICE_UNAVAILABLE", message: "Asset store is not configured" },
+        });
+      }
+      const { value, background } = parsed;
+      const ext = background.mimeType.split("/")[1]!.replace("jpeg", "jpg");
+      const asset = assetStore.save(`canva-${value.name}.${ext}`, background.mimeType, background.buffer, {});
+      const id = canvaTemplateId(value.name, randomBytes(3).toString("hex"));
+      const template = buildCanvaTemplate(value, id, `/api/v1/graphics/assets/${asset.id}`, new Date().toISOString());
+      templateStore.save(template);
+      return reply.code(201).send({ id });
     });
 
     app.delete<{ Params: { id: string } }>("/api/v1/graphics/templates/:id", async (req, reply) => {
