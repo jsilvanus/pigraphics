@@ -1,3 +1,4 @@
+import { deriveFields } from "../templates/fields.js";
 import { LOGO_DATA_URL } from "./logo-data.js";
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -511,6 +512,7 @@ export class TemplateStore {
       ...template,
       updatedAt: now,
       createdAt: template.createdAt || now,
+      fields: template.fields ?? deriveFields(template.layers),
     };
     if (normalizedTags?.length) {
       updated.tags = normalizedTags;
