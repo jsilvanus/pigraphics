@@ -92,7 +92,7 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
   }));
 
   // Mount route modules
-  void app.register(templateRoutes(templateStore));
+  void app.register(templateRoutes(templateStore, assetStore));
   void app.register(activeRoutes(activeStore, templateStore));
   void app.register(displayRoutes(activeStore, templateStore, config.pageBaseUrl));
   void app.register(eventRoutes(eventBroker));
