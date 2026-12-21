@@ -1,3 +1,4 @@
+import { churchFontFaceCss } from "../fonts/church-fonts.js";
 import type { ActiveGraphicInstance, GraphicLayer, GraphicTemplate } from "../types/index.js";
 import { BROADCAST_CSS_ANIMATIONS, getAnimationCss } from "./animations.js";
 
@@ -123,6 +124,7 @@ export function compileTemplateToHtml(
   <meta name="viewport" content="width=${width}, height=${height}, initial-scale=1.0">
   <title>${escapeHtml(template.name)} - PiGraphics</title>
   <style>
+${churchFontFaceCss()}
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
       width: ${width}px;
@@ -189,6 +191,7 @@ export function compileMultiGraphicsToHtml(
   <meta name="viewport" content="width=${width}, height=${height}, initial-scale=1.0">
   <title>PiGraphics Live Broadcast Display</title>
   <style>
+${churchFontFaceCss()}
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
       width: ${width}px;

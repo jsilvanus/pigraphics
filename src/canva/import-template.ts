@@ -13,8 +13,8 @@ export const CANVA_MAX_BACKGROUND_BYTES = 8 * 1024 * 1024;
 const TEXT_ALIGNS = ["left", "center", "right", "justify", "start", "end"] as const;
 const BACKGROUND_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 
-/** Church face stack, the same as the Aptos entry in piprogram's built-in fonts (no fontFamily in the contract yet). */
-export const CANVA_DEFAULT_FONT_STACK = `Aptos, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`;
+/** Church face (Aptos, from piprogram's store) first, then the system fallback. The contract has no fontFamily yet. */
+export const CANVA_DEFAULT_FONT_STACK = `"PiGraphicsChurch-01bbd2d3bd48", Aptos, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`;
 
 export interface CanvaFieldInput {
   key: string;
