@@ -1,6 +1,10 @@
 import { resolve } from "node:path";
 
+import { readAccessConfig, type AccessConfig } from "./access.js";
+
 export interface Config {
+  /** Access levels (docs/access-levels). */
+  access?: AccessConfig | undefined;
   port: number;
   host: string;
   pageBaseUrl: string;
@@ -29,6 +33,7 @@ export function loadConfig(env = process.env): Config {
   const assetsDir = resolve(dataDir, "assets");
 
   return {
+    access: readAccessConfig(env, "PIGRAPHICS"),
     port,
     host,
     pageBaseUrl,

@@ -1,3 +1,4 @@
+import { decide, PUBLIC_ROUTES } from "./access.js";
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import type { Config } from "./config.js";
@@ -82,6 +83,23 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
 
   // Enable CORS
   void app.register(cors, { origin: true });
+
+  // Access levels (docs/access-levels in piecosystem). `off` serves everything as before.
+  const access = config.access ?? { mode: "off" as const, keys: [] };
+  if (access.mode !== "off") {
+    app.addHook("onRequest", async (request, reply) => {
+      if (request.method === "OPTIONS") return; // CORS preflight carries no token
+      const pattern = request.routeOptions?.url ?? (request.url.split("?")[0] ?? "");
+      if (PUBLIC_ROUTES.has(`${request.method} ${pattern}`)) return;
+      const decision = decide(request.method, pattern, request.headers.authorization, access.keys);
+      if (decision.allowed) return;
+      if (access.mode === "log") {
+        request.log.warn({ event: "access_would_refuse", route: `${request.method} ${pattern}`, required: decision.required, presented: decision.presented ?? null });
+        return;
+      }
+      return reply.code(decision.status).send({ error: decision.status === 401 ? "Unauthorized" : "Forbidden" });
+    });
+  }
 
   // Health and status
   app.get("/health", async () => ({ status: "ok", service: "pigraphics", port: config.port }));
