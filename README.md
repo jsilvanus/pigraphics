@@ -159,3 +159,11 @@ This project is an integral component of the [Pi Production Ecosystem](file:///d
 > [!IMPORTANT]
 > Any changes to this repository's architectural role, API routes, communication protocols, exposed ports, dependencies, or runtime status **must be documented in the central `piecosystem` coordination repository** (`docs/projects-catalog.md` and `docs/inter-service-matrix.md`).
 > Always verify cross-system health with `npm run status` in `D:\piecosystem`.
+
+## Access levels
+
+Shared contract: piecosystem `docs/access-levels.md`. Five levels: view, content-creation, operate, setup, admin.
+
+- `PIGRAPHICS_KEY_<LEVEL>` holds one key per level. `PIGRAPHICS_ACCESS_ENFORCE`: `off` (default, unchanged), `log`, `on`.
+- Show, hide, clear, lower-third, overlay, ATEM push, auto, DSK, Canva push and off-air, and stream start and stop are operate. Templates, assets and library entries are content-creation. Bindings and deletes are setup.
+- `/health`, `/display`, `/overlay` and `/display/:templateId` stay open, since the on-air browser loads them.
