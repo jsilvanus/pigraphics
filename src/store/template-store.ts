@@ -482,6 +482,8 @@ export class TemplateStore {
         try {
           const content = readFileSync(join(this.dir, file), "utf-8");
           const template = JSON.parse(content) as GraphicTemplate;
+          // Templates saved before fill-in fields existed have none: derive them so the form shows their boxes.
+          if (!template.fields) template.fields = deriveFields(template.layers ?? []);
           this.templates.set(template.id, template);
         } catch {
           // ignore corrupted files on startup
